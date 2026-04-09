@@ -1,0 +1,97 @@
+
+===============================
+Function: parse_args()
+-------------------------------
+Input: None
+Output: argparse.Namespace (parsed command-line arguments)
+Params: CLI args like --video, --out-filename, --config, --checkpoint, etc.
+Description: 
+    Parses command-line arguments for the action recognition script.
+
+===============================
+Function: frame_extraction(video_path)
+-------------------------------
+Input: video_path (str)
+Output: 
+    frame_paths (List[str]): saved image paths
+    frames (List[np.ndarray]): raw frames
+Description:
+    Extracts all frames from a video and saves them as JPEGs under ./tmp/<video_name>/.
+
+===============================
+Function: pose_inference(args, frame_paths)
+-------------------------------
+Input: 
+    args: parsed arguments
+    frame_paths: list of image paths
+Output:
+    ret: List of pose info per frame (for tracking)
+    predictions_for_viz: raw YOLO output for visualization
+Description:
+    Runs YOLOv8 pose inference on each frame, collects boxes, keypoints, and confidence scores.
+
+===============================
+Function: dist_ske(ske1, ske2)
+-------------------------------
+Input: ske1, ske2 (np.ndarray) - keypoint arrays (num_joints x 3)
+Output: float - similarity distance
+Description:
+    Computes distance between two skeletons based on position and confidence differences.
+
+===============================
+Function: pose_tracking(pose_results, max_tracks=2, thre=30)
+-------------------------------
+Input: 
+    pose_results: list of per-frame keypoints
+    max_tracks: maximum people to track
+    thre: max number of frames to look back for identity tracking
+Output:
+    keypoint (np.ndarray): shape (max_tracks, num_frames, num_joints, 2)
+    keypoint_score (np.ndarray): shape (max_tracks, num_frames, num_joints)
+Description:
+    Performs simple pose-based multi-person tracking using the Hungarian algorithm and temporal window.
+
+===============================
+Function: draw_bbox(image, boxes, classes, scores)
+-------------------------------
+Input: image, boxes, class IDs, confidence scores
+Output: image with bounding boxes drawn
+Description:
+    Draws bounding boxes and class labels on image using OpenCV.
+
+===============================
+Function: draw_keypoints(image, keypoints, scores, skeleton)
+-------------------------------
+Input: image, keypoints (np.ndarray), scores (np.ndarray), skeleton (list of edges)
+Output: image with keypoints and skeleton drawn
+Description:
+    Draws human pose keypoints and limbs on image using OpenCV.
+
+===============================
+Function: visualize(image, detections_output, skeleton)
+-------------------------------
+Input: 
+    image: input frame
+    detections_output: raw output from YOLO pose
+    skeleton: list of bone connections
+Output: image with boxes and pose drawn
+Description:
+    High-level wrapper to draw both boxes and keypoints on a frame.
+
+===============================
+Function: main()
+-------------------------------
+Outline:
+1. Parse command-line arguments
+2. Load skeleton layout from JSON or default
+3. Extract frames from input video
+4. Load ST-GCN config and setup model
+5. Parse label map
+6. Run YOLO pose on each frame
+7. Track poses across frames (multi-person)
+8. Format inputs and run ST-GCN inference
+9. Get top predicted action label
+10. Visualize predictions on frames
+11. Save output video
+12. Clean up temporary frame folder
+
